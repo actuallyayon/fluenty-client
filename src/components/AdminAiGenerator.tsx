@@ -248,7 +248,7 @@ const DEFAULT_NEWS_ARTICLES: NewsArticleItem[] = [
 export default function AdminAiGenerator({ onContentPublished }: { onContentPublished?: () => void }) {
   const { lang, t } = useLanguage();
 
-  const [activeGenType, setActiveGenType] = useState<'reading' | 'listening' | 'writing' | 'speaking'>('reading');
+  const [activeGenType, setActiveGenType] = useState<'reading' | 'listening' | 'writing' | 'speaking' | 'vocab'>('reading');
 
   // Reading Source Sub-mode: 'news_portals' vs 'custom'
   const [readingSourceMode, setReadingSourceMode] = useState<'news_portals' | 'custom'>('news_portals');
@@ -266,6 +266,7 @@ export default function AdminAiGenerator({ onContentPublished }: { onContentPubl
   const [taskType, setTaskType] = useState<'task1' | 'task2'>('task2');
   const [section, setSection] = useState<1 | 2 | 3 | 4>(1);
   const [isMapTest, setIsMapTest] = useState<boolean>(false);
+  const [wordCount, setWordCount] = useState<number>(5);
 
   // Status states
   const [generating, setGenerating] = useState(false);
@@ -278,6 +279,7 @@ export default function AdminAiGenerator({ onContentPublished }: { onContentPubl
   const [listeningDraft, setListeningDraft] = useState<any | null>(null);
   const [writingDraft, setWritingDraft] = useState<any | null>(null);
   const [speakingDraft, setSpeakingDraft] = useState<any | null>(null);
+  const [vocabDraft, setVocabDraft] = useState<any | null>(null);
 
   // Load news portals on mount
   useEffect(() => {
@@ -520,6 +522,10 @@ export default function AdminAiGenerator({ onContentPublished }: { onContentPubl
         body.taskType = taskType;
       } else if (activeGenType === 'speaking') {
         endpoint = '/api/admin/ai/generate-speaking';
+      } else if (activeGenType === 'vocab') {
+        endpoint = '/api/admin/ai/generate-vocab';
+        body.difficulty = difficulty;
+        body.wordCount = wordCount;
       }
 
       const res = await fetch(`${API_BASE}${endpoint}`, {
@@ -538,6 +544,7 @@ export default function AdminAiGenerator({ onContentPublished }: { onContentPubl
       if (activeGenType === 'listening') setListeningDraft(data.generated);
       if (activeGenType === 'writing') setWritingDraft(data.generated);
       if (activeGenType === 'speaking') setSpeakingDraft(data.generated);
+      if (activeGenType === 'vocab') setVocabDraft(data.generated);
 
       setSuccessMsg(
         lang === 'bn'
@@ -573,6 +580,9 @@ export default function AdminAiGenerator({ onContentPublished }: { onContentPubl
       } else if (activeGenType === 'speaking') {
         endpoint = '/api/admin/ai/publish-speaking';
         payload = speakingDraft;
+      } else if (activeGenType === 'vocab') {
+        endpoint = '/api/admin/ai/publish-vocab';
+        payload = vocabDraft;
       }
 
       const res = await fetch(`${API_BASE}${endpoint}`, {
@@ -598,6 +608,7 @@ export default function AdminAiGenerator({ onContentPublished }: { onContentPubl
       if (activeGenType === 'listening') setListeningDraft(null);
       if (activeGenType === 'writing') setWritingDraft(null);
       if (activeGenType === 'speaking') setSpeakingDraft(null);
+      if (activeGenType === 'vocab') setVocabDraft(null);
       setTopic('');
 
       if (onContentPublished) onContentPublished();
@@ -628,7 +639,7 @@ export default function AdminAiGenerator({ onContentPublished }: { onContentPubl
       </div>
 
       {/* Generator Module Selector */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         <button
           type="button"
           onClick={() => {
@@ -703,6 +714,25 @@ export default function AdminAiGenerator({ onContentPublished }: { onContentPubl
             <span>Speaking</span>
           </div>
           <span className="text-xs text-[#8E9FA5] block">Part 1, 2 & 3 Cue Card</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setActiveGenType('vocab');
+            setErrorMsg(null);
+          }}
+          className={`p-4 rounded-2xl border text-left transition-all cursor-pointer ${
+            activeGenType === 'vocab'
+              ? 'border-[#0F4C5C] dark:border-[#2DD4BF] bg-white dark:bg-[#142024] shadow-sm ring-2 ring-[#0F4C5C]/20'
+              : 'border-[#EAE5DB] dark:border-[#23353B] bg-white/60 dark:bg-[#101A1E] text-[#59656D] dark:text-[#8E9FA5]'
+          }`}
+        >
+          <div className="flex items-center gap-2 mb-1 text-sm font-bold text-[#0F2E35] dark:text-[#F3EFE6]">
+            <Layers className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+            <span>Vocabulary</span>
+          </div>
+          <span className="text-xs text-[#8E9FA5] block">Band 7-9 Lexicon + Bangla</span>
         </button>
       </div>
 
@@ -987,12 +1017,42 @@ export default function AdminAiGenerator({ onContentPublished }: { onContentPubl
                     : 'e.g. University Accommodation Inquiry'
                   : activeGenType === 'writing'
                   ? 'e.g. Impact of Social Media on Child Psychology'
-                  : 'e.g. A memorable public speaking experience'
+                  : activeGenType === 'speaking'
+                  ? 'e.g. A memorable public speaking experience'
+                  : 'e.g. Environmental Sustainability & Renewable Power'
               }
               disabled={generating}
               className="w-full p-3.5 rounded-xl border border-[#D4CDBC] dark:border-[#2F454C] bg-[#FAF8F5]/50 dark:bg-[#101A1E] text-[#1A252C] dark:text-[#EDE8DF] text-sm focus:outline-none focus:ring-2 focus:ring-[#0F4C5C]"
             />
           </div>
+
+          {activeGenType === 'vocab' && (
+            <div className="space-y-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#59656D] dark:text-[#8E9FA5] block">
+                {lang === 'bn' ? 'জনপ্রিয় আইইএলটিএস টপিক চয়েস' : 'Quick Topic Suggestions'}
+              </span>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  'Environment & Climate Change',
+                  'Artificial Intelligence & Technology',
+                  'Urbanization & Megacities',
+                  'Health & Modern Medicine',
+                  'Education & Lifelong Learning',
+                  'Global Economy & Trade',
+                  'Art, Architecture & Culture',
+                ].map((suggested) => (
+                  <button
+                    key={suggested}
+                    type="button"
+                    onClick={() => setTopic(suggested)}
+                    className="px-2.5 py-1 rounded-lg text-xs font-medium border border-[#D4CDBC] dark:border-[#2F454C] bg-white dark:bg-[#101A1E] hover:border-[#0F4C5C] hover:text-[#0F4C5C] dark:hover:text-[#2DD4BF] transition-colors cursor-pointer"
+                  >
+                    + {suggested}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {activeGenType === 'listening' && (
             <div className="p-3.5 rounded-xl bg-[#FAF8F5] dark:bg-[#101A1E] border border-[#EAE5DB] dark:border-[#23353B] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
@@ -1061,6 +1121,41 @@ export default function AdminAiGenerator({ onContentPublished }: { onContentPubl
                 </select>
               </div>
             )}
+
+            {activeGenType === 'vocab' && (
+              <>
+                <div className="space-y-1">
+                  <label className="text-xs font-bold text-[#59656D] dark:text-[#8E9FA5]">
+                    {lang === 'bn' ? 'শব্দভাণ্ডারের জটিলতা (Difficulty)' : 'Target Band & Difficulty'}
+                  </label>
+                  <select
+                    value={difficulty}
+                    onChange={(e) => setDifficulty(e.target.value as any)}
+                    className="w-full p-3 rounded-xl border border-[#D4CDBC] dark:border-[#2F454C] bg-white dark:bg-[#101A1E] text-xs font-semibold"
+                  >
+                    <option value="easy">Standard (Band 5.5 - 6.5)</option>
+                    <option value="medium">Academic Advanced (Band 7.0 - 8.0)</option>
+                    <option value="hard">Mastery / Native-Level (Band 8.5 - 9.0)</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="text-xs font-bold text-[#59656D] dark:text-[#8E9FA5]">
+                    {lang === 'bn' ? 'শব্দ সংখ্যা (Word Count)' : 'Word Count'}
+                  </label>
+                  <select
+                    value={wordCount}
+                    onChange={(e) => setWordCount(Number(e.target.value))}
+                    className="w-full p-3 rounded-xl border border-[#D4CDBC] dark:border-[#2F454C] bg-white dark:bg-[#101A1E] text-xs font-semibold"
+                  >
+                    <option value={3}>3 High-Value Words</option>
+                    <option value={5}>5 Words (Standard Lexicon Set)</option>
+                    <option value={8}>8 Words (Extended Set)</option>
+                    <option value={10}>10 Words (Comprehensive Topic Master)</option>
+                  </select>
+                </div>
+              </>
+            )}
           </div>
 
           <div className="flex justify-end pt-2">
@@ -1077,7 +1172,11 @@ export default function AdminAiGenerator({ onContentPublished }: { onContentPubl
               ) : (
                 <>
                   <Sparkles className="w-4 h-4" />
-                  <span>{lang === 'bn' ? 'কনটেন্ট তৈরি করুন' : 'Generate with Gemini'}</span>
+                  <span>
+                    {activeGenType === 'vocab'
+                      ? lang === 'bn' ? 'ভোকাবুলারি তৈরি করুন' : 'Generate Vocabulary Pack'
+                      : lang === 'bn' ? 'কনটেন্ট তৈরি করুন' : 'Generate with Gemini'}
+                  </span>
                 </>
               )}
             </button>
@@ -1414,6 +1513,106 @@ export default function AdminAiGenerator({ onContentPublished }: { onContentPubl
                 ))}
               </ul>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* 5. Vocab Draft Preview */}
+      {vocabDraft && activeGenType === 'vocab' && (
+        <div className="p-6 rounded-3xl bg-white dark:bg-[#142024] border border-teal-500/30 shadow-md space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EAE5DB] dark:border-[#23353B] pb-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-teal-500/10 text-teal-600 dark:text-teal-400">
+                  {vocabDraft.difficulty?.toUpperCase()}
+                </span>
+                <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-[#0F4C5C]/10 text-[#0F4C5C] dark:text-[#2DD4BF]">
+                  {vocabDraft.words?.length || 0} WORDS GENERATED
+                </span>
+              </div>
+              <h3 className="text-xl font-bold font-heading text-[#0F2E35] dark:text-[#F3EFE6] mt-1">
+                {vocabDraft.topic}
+              </h3>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setVocabDraft(null)}
+                className="px-3 py-2 text-xs font-semibold rounded-xl text-[#59656D] hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer"
+              >
+                {lang === 'bn' ? 'বাতিল' : 'Discard'}
+              </button>
+              <button
+                type="button"
+                onClick={handlePublish}
+                disabled={publishing}
+                className="btn-primary-teal text-xs py-2 px-5 font-bold flex items-center gap-2 cursor-pointer disabled:opacity-50"
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                <span>
+                  {publishing
+                    ? lang === 'bn' ? 'সংরক্ষণ করা হচ্ছে...' : 'Publishing...'
+                    : lang === 'bn' ? 'অনুমোদন ও ভোকাবুলারিতে সেভ করুন' : 'Approve & Save to Vocab Bank'}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {vocabDraft.words?.map((w: any, idx: number) => (
+              <div
+                key={idx}
+                className="p-5 rounded-2xl bg-[#FAF8F5] dark:bg-[#101A1E] border border-[#EAE5DB] dark:border-[#23353B] space-y-3 relative group shadow-2xs hover:border-[#0F4C5C]/40 transition-colors"
+              >
+                <div className="flex items-start justify-between">
+                  <div>
+                    <div className="flex items-baseline gap-2">
+                      <span className="font-heading text-xl font-bold text-[#0F2E35] dark:text-[#F3EFE6]">
+                        {w.word}
+                      </span>
+                      {w.pronunciation && (
+                        <span className="text-xs font-mono text-[#59656D] dark:text-[#8E9FA5]">
+                          {w.pronunciation}
+                        </span>
+                      )}
+                    </div>
+                    <span className="inline-block mt-1 text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-[#0F4C5C]/10 text-[#0F4C5C] dark:text-[#2DD4BF]">
+                      {w.partOfSpeech}
+                    </span>
+                  </div>
+                  <span className="text-[10px] font-bold text-amber-600 bg-amber-50 dark:bg-amber-950/40 px-2.5 py-0.5 rounded-full border border-amber-200 dark:border-amber-900/40">
+                    Band 7.5+
+                  </span>
+                </div>
+
+                <div className="space-y-2 text-xs">
+                  <div>
+                    <span className="text-[#59656D] dark:text-[#8E9FA5] font-semibold block text-[11px] uppercase tracking-wider mb-0.5">
+                      {lang === 'bn' ? 'সংজ্ঞা ও বাংলা অর্থ:' : 'Definition & Bangla Meaning:'}
+                    </span>
+                    <p className="text-[#1A252C] dark:text-[#EDE8DF] font-medium leading-relaxed">
+                      {w.meaningEn}
+                    </p>
+                    <p className="text-teal-700 dark:text-teal-400 font-bold mt-1 text-sm">
+                      {w.meaningBn}
+                    </p>
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-white dark:bg-[#142024] border border-[#EAE5DB] dark:border-[#23353B] space-y-1">
+                    <span className="text-[#59656D] dark:text-[#8E9FA5] font-semibold block text-[10px] uppercase tracking-wider">
+                      {lang === 'bn' ? 'আইইএলটিএস বাক্যে প্রয়োগ:' : 'IELTS Contextual Example:'}
+                    </span>
+                    <p className="italic text-[#1A252C] dark:text-[#EDE8DF] leading-relaxed">
+                      "{w.exampleEn}"
+                    </p>
+                    <p className="text-xs text-[#59656D] dark:text-[#8E9FA5] mt-0.5">
+                      {w.exampleBn}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}
