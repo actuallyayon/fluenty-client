@@ -36,6 +36,7 @@ import {
   Layers,
   Headphones,
   Award,
+  Clock,
 } from 'lucide-react';
 import AdminAiGenerator from '@/components/AdminAiGenerator';
 
@@ -672,6 +673,39 @@ export default function AdminPage() {
     }
   };
 
+  const handleVerifyPayment = async (paymentId: string) => {
+    try {
+      const res = await fetch(`${API_BASE}/api/admin/payments/${paymentId}/verify`, {
+        method: 'PATCH',
+        credentials: 'include',
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || 'Failed to verify payment');
+      showToast(lang === 'bn' ? 'পেমেন্ট অনুমোদিত ও প্রো কনফার্ম করা হয়েছে।' : 'Payment verified and learner confirmed as permanent Pro.');
+      loadTabData();
+    } catch (err: any) {
+      setErrorMsg(err.message);
+    }
+  };
+
+  const handleRejectPayment = async (paymentId: string) => {
+    if (!confirm(lang === 'bn' ? 'আপনি কি নিশ্চিত যে এই পেমেন্ট বাতিল করতে চান? ব্যবহারকারীর অ্যাকাউন্ট ফ্রি করা হবে।' : 'Are you sure you want to reject this payment? The user will be reverted to Free plan.')) {
+      return;
+    }
+    try {
+      const res = await fetch(`${API_BASE}/api/admin/payments/${paymentId}/reject`, {
+        method: 'PATCH',
+        credentials: 'include',
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || 'Failed to reject payment');
+      showToast(lang === 'bn' ? 'পেমেন্ট বাতিল এবং অ্যাকাউন্ট ফ্রি করা হয়েছে।' : 'Payment rejected and user reverted to Free plan.');
+      loadTabData();
+    } catch (err: any) {
+      setErrorMsg(err.message);
+    }
+  };
+
   if (isPending || !session?.user || user?.role !== 'admin') {
     return (
       <div className="min-h-screen flex flex-col bg-[#FBF9F5] dark:bg-[#0E1619] text-[#1A252C] dark:text-[#EDE8DF]">
@@ -746,11 +780,10 @@ export default function AdminPage() {
               setActiveTab('overview');
               setSearchQuery('');
             }}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 ${
-              activeTab === 'overview'
-                ? 'bg-[#0F4C5C] dark:bg-[#2DD4BF] text-white dark:text-[#0C2429]'
-                : 'text-[#59656D] dark:text-[#8E9FA5] hover:bg-[#F4EFE6] dark:hover:bg-[#142024]'
-            }`}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 ${activeTab === 'overview'
+              ? 'bg-[#0F4C5C] dark:bg-[#2DD4BF] text-white dark:text-[#0C2429]'
+              : 'text-[#59656D] dark:text-[#8E9FA5] hover:bg-[#F4EFE6] dark:hover:bg-[#142024]'
+              }`}
           >
             <BarChart3 className="w-4 h-4" />
             <span>{lang === 'bn' ? 'ওভারভিউ' : 'Overview'}</span>
@@ -761,11 +794,10 @@ export default function AdminPage() {
               setActiveTab('analytics');
               setSearchQuery('');
             }}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 ${
-              activeTab === 'analytics'
-                ? 'bg-[#0F4C5C] dark:bg-[#2DD4BF] text-white dark:text-[#0C2429]'
-                : 'text-[#59656D] dark:text-[#8E9FA5] hover:bg-[#F4EFE6] dark:hover:bg-[#142024]'
-            }`}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 ${activeTab === 'analytics'
+              ? 'bg-[#0F4C5C] dark:bg-[#2DD4BF] text-white dark:text-[#0C2429]'
+              : 'text-[#59656D] dark:text-[#8E9FA5] hover:bg-[#F4EFE6] dark:hover:bg-[#142024]'
+              }`}
           >
             <TrendingUp className="w-4 h-4" />
             <span>{lang === 'bn' ? 'অ্যানালিটিক্স ও রেভিনিউ' : 'Analytics & Revenue'}</span>
@@ -776,11 +808,10 @@ export default function AdminPage() {
               setActiveTab('vocab');
               setSearchQuery('');
             }}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 ${
-              activeTab === 'vocab'
-                ? 'bg-[#0F4C5C] dark:bg-[#2DD4BF] text-white dark:text-[#0C2429]'
-                : 'text-[#59656D] dark:text-[#8E9FA5] hover:bg-[#F4EFE6] dark:hover:bg-[#142024]'
-            }`}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 ${activeTab === 'vocab'
+              ? 'bg-[#0F4C5C] dark:bg-[#2DD4BF] text-white dark:text-[#0C2429]'
+              : 'text-[#59656D] dark:text-[#8E9FA5] hover:bg-[#F4EFE6] dark:hover:bg-[#142024]'
+              }`}
           >
             <BookOpen className="w-4 h-4" />
             <span>{lang === 'bn' ? 'ভোকাবুলারি' : 'Vocabulary'}</span>
@@ -791,11 +822,10 @@ export default function AdminPage() {
               setActiveTab('lessons');
               setSearchQuery('');
             }}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 ${
-              activeTab === 'lessons'
-                ? 'bg-[#0F4C5C] dark:bg-[#2DD4BF] text-white dark:text-[#0C2429]'
-                : 'text-[#59656D] dark:text-[#8E9FA5] hover:bg-[#F4EFE6] dark:hover:bg-[#142024]'
-            }`}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 ${activeTab === 'lessons'
+              ? 'bg-[#0F4C5C] dark:bg-[#2DD4BF] text-white dark:text-[#0C2429]'
+              : 'text-[#59656D] dark:text-[#8E9FA5] hover:bg-[#F4EFE6] dark:hover:bg-[#142024]'
+              }`}
           >
             <FileText className="w-4 h-4" />
             <span>{lang === 'bn' ? 'গ্রামার লেসন' : 'Grammar Lessons'}</span>
@@ -806,11 +836,10 @@ export default function AdminPage() {
               setActiveTab('passages');
               setSearchQuery('');
             }}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 ${
-              activeTab === 'passages'
-                ? 'bg-[#0F4C5C] dark:bg-[#2DD4BF] text-white dark:text-[#0C2429]'
-                : 'text-[#59656D] dark:text-[#8E9FA5] hover:bg-[#F4EFE6] dark:hover:bg-[#142024]'
-            }`}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 ${activeTab === 'passages'
+              ? 'bg-[#0F4C5C] dark:bg-[#2DD4BF] text-white dark:text-[#0C2429]'
+              : 'text-[#59656D] dark:text-[#8E9FA5] hover:bg-[#F4EFE6] dark:hover:bg-[#142024]'
+              }`}
           >
             <FileText className="w-4 h-4" />
             <span>{lang === 'bn' ? 'রিডিং প্যাসেজ' : 'Reading Passages'}</span>
@@ -821,11 +850,10 @@ export default function AdminPage() {
               setActiveTab('listening');
               setSearchQuery('');
             }}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 ${
-              activeTab === 'listening'
-                ? 'bg-[#0F4C5C] dark:bg-[#2DD4BF] text-white dark:text-[#0C2429]'
-                : 'text-[#59656D] dark:text-[#8E9FA5] hover:bg-[#F4EFE6] dark:hover:bg-[#142024]'
-            }`}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 ${activeTab === 'listening'
+              ? 'bg-[#0F4C5C] dark:bg-[#2DD4BF] text-white dark:text-[#0C2429]'
+              : 'text-[#59656D] dark:text-[#8E9FA5] hover:bg-[#F4EFE6] dark:hover:bg-[#142024]'
+              }`}
           >
             <Volume2 className="w-4 h-4" />
             <span>{lang === 'bn' ? 'লিসেনিং মডিউল' : 'Listening'}</span>
@@ -836,11 +864,10 @@ export default function AdminPage() {
               setActiveTab('writing_speaking');
               setSearchQuery('');
             }}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 ${
-              activeTab === 'writing_speaking'
-                ? 'bg-[#0F4C5C] dark:bg-[#2DD4BF] text-white dark:text-[#0C2429]'
-                : 'text-[#59656D] dark:text-[#8E9FA5] hover:bg-[#F4EFE6] dark:hover:bg-[#142024]'
-            }`}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 ${activeTab === 'writing_speaking'
+              ? 'bg-[#0F4C5C] dark:bg-[#2DD4BF] text-white dark:text-[#0C2429]'
+              : 'text-[#59656D] dark:text-[#8E9FA5] hover:bg-[#F4EFE6] dark:hover:bg-[#142024]'
+              }`}
           >
             <PenTool className="w-4 h-4" />
             <span>{lang === 'bn' ? 'রাইটিং ও স্পিকিং' : 'Writing & Speaking'}</span>
@@ -851,11 +878,10 @@ export default function AdminPage() {
               setActiveTab('mock_exams');
               setSearchQuery('');
             }}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 ${
-              activeTab === 'mock_exams'
-                ? 'bg-[#0F4C5C] dark:bg-[#2DD4BF] text-white dark:text-[#0C2429]'
-                : 'text-[#59656D] dark:text-[#8E9FA5] hover:bg-[#F4EFE6] dark:hover:bg-[#142024]'
-            }`}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 ${activeTab === 'mock_exams'
+              ? 'bg-[#0F4C5C] dark:bg-[#2DD4BF] text-white dark:text-[#0C2429]'
+              : 'text-[#59656D] dark:text-[#8E9FA5] hover:bg-[#F4EFE6] dark:hover:bg-[#142024]'
+              }`}
           >
             <Award className="w-4 h-4" />
             <span>{lang === 'bn' ? 'মক এক্সাম অ্যাসেম্বলার' : 'Mock Exams'}</span>
@@ -866,11 +892,10 @@ export default function AdminPage() {
               setActiveTab('ai_generator');
               setSearchQuery('');
             }}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 ${
-              activeTab === 'ai_generator'
-                ? 'bg-[#0F4C5C] dark:bg-[#2DD4BF] text-white dark:text-[#0C2429] shadow-sm'
-                : 'text-[#D96B27] dark:text-[#FB923C] bg-[#D96B27]/10 hover:bg-[#D96B27]/15'
-            }`}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 ${activeTab === 'ai_generator'
+              ? 'bg-[#0F4C5C] dark:bg-[#2DD4BF] text-white dark:text-[#0C2429] shadow-sm'
+              : 'text-[#D96B27] dark:text-[#FB923C] bg-[#D96B27]/10 hover:bg-[#D96B27]/15'
+              }`}
           >
             <Sparkles className="w-4 h-4" />
             <span>{t('adminAiGeneration')}</span>
@@ -881,11 +906,10 @@ export default function AdminPage() {
               setActiveTab('users');
               setSearchQuery('');
             }}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 ${
-              activeTab === 'users'
-                ? 'bg-[#0F4C5C] dark:bg-[#2DD4BF] text-white dark:text-[#0C2429]'
-                : 'text-[#59656D] dark:text-[#8E9FA5] hover:bg-[#F4EFE6] dark:hover:bg-[#142024]'
-            }`}
+            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all shrink-0 ${activeTab === 'users'
+              ? 'bg-[#0F4C5C] dark:bg-[#2DD4BF] text-white dark:text-[#0C2429]'
+              : 'text-[#59656D] dark:text-[#8E9FA5] hover:bg-[#F4EFE6] dark:hover:bg-[#142024]'
+              }`}
           >
             <Users className="w-4 h-4" />
             <span>{lang === 'bn' ? 'ইউজার ম্যানেজমেন্ট' : 'User Management'}</span>
@@ -1137,47 +1161,93 @@ export default function AdminPage() {
                   <thead className="bg-[#FBF9F5] dark:bg-[#0E1619] border-b border-[#D4CDBC] dark:border-[#2F454C] text-[#59656D] dark:text-[#8E9FA5]">
                     <tr>
                       <th className="py-3 px-4 font-semibold">{lang === 'bn' ? 'তারিখ' : 'Date'}</th>
-                      <th className="py-3 px-4 font-semibold">{lang === 'bn' ? 'মাধ্যম' : 'Method'}</th>
+                      <th className="py-3 px-4 font-semibold">{lang === 'bn' ? 'ব্যবহারকারী' : 'User'}</th>
+                      <th className="py-3 px-4 font-semibold">{lang === 'bn' ? 'পেমেন্ট মাধ্যম' : 'Payment Method'}</th>
+                      <th className="py-3 px-4 font-semibold">{lang === 'bn' ? 'প্রেরক নম্বর' : 'Sender Mobile'}</th>
                       <th className="py-3 px-4 font-semibold">{lang === 'bn' ? 'পরিমাণ' : 'Amount'}</th>
                       <th className="py-3 px-4 font-semibold">{lang === 'bn' ? 'ট্রানজ্যাকশন আইডি' : 'TrxID / Session'}</th>
-                      <th className="py-3 px-4 font-semibold">{lang === 'bn' ? 'স্ট্যাটাস' : 'Status'}</th>
+                      <th className="py-3 px-4 font-semibold">{lang === 'bn' ? 'স্ট্যাটাস ও ভেরিফিকেশন' : 'Status & Action'}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#D4CDBC]/60 dark:divide-[#2F454C]/60">
                     {analyticsData?.revenue?.recentPayments && analyticsData.revenue.recentPayments.length > 0 ? (
                       analyticsData.revenue.recentPayments.map((p: any) => (
                         <tr key={p.id} className="hover:bg-[#F4EFE6]/50 dark:hover:bg-[#1A2A2F]/50 transition-colors">
-                          <td className="py-3 px-4 text-[#59656D] dark:text-[#8E9FA5]">
-                            {new Date(p.createdAt).toLocaleDateString()} {new Date(p.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          <td className="py-3 px-4 text-[#59656D] dark:text-[#8E9FA5] whitespace-nowrap">
+                            {new Date(p.createdAt).toLocaleDateString()} <span className="text-[11px] opacity-75">{new Date(p.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                           </td>
                           <td className="py-3 px-4">
-                            <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold uppercase ${
-                              p.method === 'bkash'
-                                ? 'bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300'
-                                : p.method === 'nagad'
+                            <div className="font-bold text-[#0F2E35] dark:text-[#F3EFE6] text-xs">
+                              {p.userName || 'Learner'}
+                            </div>
+                            <div className="text-[10px] text-[#59656D] dark:text-[#8E9FA5] font-mono">
+                              {p.userEmail}
+                            </div>
+                          </td>
+                          <td className="py-3 px-4 whitespace-nowrap">
+                            <span className={`inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold uppercase ${p.method === 'bkash'
+                              ? 'bg-pink-100 text-pink-700 dark:bg-pink-900/30 dark:text-pink-300'
+                              : p.method === 'nagad'
                                 ? 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300'
-                                : 'bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300'
-                            }`}>
+                                : p.method === 'rocket'
+                                  ? 'bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300'
+                                  : 'bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300'
+                              }`}>
                               {p.method}
                             </span>
                           </td>
-                          <td className="py-3 px-4 font-semibold text-[#0F2E35] dark:text-[#F3EFE6]">
+                          <td className="py-3 px-4 font-mono text-xs text-[#0F2E35] dark:text-[#F3EFE6] whitespace-nowrap">
+                            {p.accountNumber && p.accountNumber !== 'N/A' ? p.accountNumber : '—'}
+                          </td>
+                          <td className="py-3 px-4 font-semibold text-[#0F2E35] dark:text-[#F3EFE6] whitespace-nowrap">
                             {p.currency === 'BDT' ? `৳${p.amount}` : `$${p.amount}`}
                           </td>
-                          <td className="py-3 px-4 font-mono text-xs text-[#59656D] dark:text-[#8E9FA5]">
+                          <td className="py-3 px-4 font-mono text-xs text-[#59656D] dark:text-[#8E9FA5] whitespace-nowrap">
                             {p.trxId}
                           </td>
-                          <td className="py-3 px-4">
-                            <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-semibold text-xs">
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              <span className="capitalize">{p.status}</span>
-                            </span>
+                          <td className="py-3 px-4 whitespace-nowrap">
+                            {p.status === 'pending' ? (
+                              <div className="space-y-1.5">
+                                <span className="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-semibold text-xs px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50">
+                                  <Clock className="w-3 h-3 animate-spin" />
+                                  <span>{lang === 'bn' ? 'অপেক্ষমান (Pending)' : 'Pending Verification'}</span>
+                                </span>
+                                <div className="flex items-center gap-1.5">
+                                  <button
+                                    onClick={() => handleVerifyPayment(p.id)}
+                                    className="px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                                    title="Verify and confirm permanent Pro"
+                                  >
+                                    <Check className="w-3 h-3" />
+                                    <span>{lang === 'bn' ? 'অনুমোদন' : 'Verify'}</span>
+                                  </button>
+                                  <button
+                                    onClick={() => handleRejectPayment(p.id)}
+                                    className="px-2 py-1 rounded-md bg-rose-600 hover:bg-rose-700 text-white text-[10px] font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                                    title="Reject and revert user to Free"
+                                  >
+                                    <X className="w-3 h-3" />
+                                    <span>{lang === 'bn' ? 'বাতিল' : 'Reject'}</span>
+                                  </button>
+                                </div>
+                              </div>
+                            ) : p.status === 'completed' ? (
+                              <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-semibold text-xs px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/50">
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <span>{lang === 'bn' ? 'ভেরিফাইড / সক্রিয়' : 'Verified / Active'}</span>
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 font-semibold text-xs px-2 py-0.5 rounded bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50">
+                                <XCircle className="w-3.5 h-3.5" />
+                                <span>{lang === 'bn' ? 'বাতিলকৃত' : 'Rejected'}</span>
+                              </span>
+                            )}
                           </td>
                         </tr>
                       ))
                     ) : (
                       <tr>
-                        <td colSpan={5} className="py-8 text-center text-xs text-[#59656D] dark:text-[#8E9FA5]">
+                        <td colSpan={7} className="py-8 text-center text-xs text-[#59656D] dark:text-[#8E9FA5]">
                           {lang === 'bn' ? 'কোনো লেনদেন পাওয়া যায়নি' : 'No transactions recorded yet.'}
                         </td>
                       </tr>
@@ -1280,24 +1350,22 @@ export default function AdminPage() {
                           </td>
                           <td className="p-3.5">
                             <span
-                              className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                                item.difficulty === 'hard'
-                                  ? 'bg-red-500/10 text-red-600 dark:text-red-400'
-                                  : item.difficulty === 'medium'
+                              className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${item.difficulty === 'hard'
+                                ? 'bg-red-500/10 text-red-600 dark:text-red-400'
+                                : item.difficulty === 'medium'
                                   ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
                                   : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                              }`}
+                                }`}
                             >
                               {item.difficulty}
                             </span>
                           </td>
                           <td className="p-3.5">
                             <span
-                              className={`px-2 py-0.5 rounded text-[10px] font-bold ${
-                                item.status === 'published'
-                                  ? 'bg-[#E7EFF1] dark:bg-[#16363B] text-[#0F4C5C] dark:text-[#2DD4BF]'
-                                  : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
-                              }`}
+                              className={`px-2 py-0.5 rounded text-[10px] font-bold ${item.status === 'published'
+                                ? 'bg-[#E7EFF1] dark:bg-[#16363B] text-[#0F4C5C] dark:text-[#2DD4BF]'
+                                : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                                }`}
                             >
                               {item.status}
                             </span>
@@ -2118,11 +2186,10 @@ export default function AdminPage() {
                           <td className="p-3.5">
                             <button
                               onClick={() => handleToggleRole(u)}
-                              className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors ${
-                                u.role === 'admin'
-                                  ? 'bg-[#0F4C5C]/15 text-[#0F4C5C] dark:bg-[#2DD4BF]/20 dark:text-[#2DD4BF]'
-                                  : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
-                              }`}
+                              className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors ${u.role === 'admin'
+                                ? 'bg-[#0F4C5C]/15 text-[#0F4C5C] dark:bg-[#2DD4BF]/20 dark:text-[#2DD4BF]'
+                                : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                                }`}
                               title="Click to toggle role"
                             >
                               {u.role}
@@ -2130,18 +2197,29 @@ export default function AdminPage() {
                           </td>
 
                           <td className="p-3.5">
-                            <button
-                              onClick={() => handleTogglePlan(u)}
-                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors ${
-                                u.plan === 'premium'
+                            <div className="flex flex-col gap-1 items-start">
+                              <button
+                                onClick={() => handleTogglePlan(u)}
+                                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors ${u.plan === 'premium'
                                   ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
                                   : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
-                              }`}
-                              title="Click to toggle plan"
-                            >
-                              {u.plan === 'premium' && <Crown className="w-3 h-3" />}
-                              <span>{u.plan}</span>
-                            </button>
+                                  }`}
+                                title="Click to toggle plan"
+                              >
+                                {u.plan === 'premium' && <Crown className="w-3 h-3" />}
+                                <span>{u.plan}</span>
+                              </button>
+                              {u.paymentMethod && (
+                                <span className={`text-[9px] uppercase font-mono px-1.5 py-0.5 rounded font-bold ${u.paymentMethod === 'bkash'
+                                  ? 'bg-pink-100 text-pink-700 dark:bg-pink-950 dark:text-pink-300'
+                                  : u.paymentMethod === 'nagad'
+                                    ? 'bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300'
+                                    : 'bg-teal-100 text-teal-700 dark:bg-teal-950 dark:text-teal-300'
+                                  }`}>
+                                  via {u.paymentMethod} {u.paymentStatus === 'pending' ? '(Pending Verify)' : ''}
+                                </span>
+                              )}
+                            </div>
                           </td>
 
                           <td className="p-3.5 text-[#59656D] dark:text-[#8E9FA5]">
@@ -2164,11 +2242,10 @@ export default function AdminPage() {
                           <td className="p-3.5 text-right space-x-2">
                             <button
                               onClick={() => handleToggleBan(u)}
-                              className={`px-2 py-1 rounded text-xs font-semibold ${
-                                u.banned
-                                  ? 'text-emerald-600 hover:underline'
-                                  : 'text-red-500 hover:underline'
-                              }`}
+                              className={`px-2 py-1 rounded text-xs font-semibold ${u.banned
+                                ? 'text-emerald-600 hover:underline'
+                                : 'text-red-500 hover:underline'
+                                }`}
                             >
                               {u.banned ? 'Unban' : 'Ban'}
                             </button>

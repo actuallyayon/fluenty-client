@@ -65,6 +65,23 @@ export default function Navbar() {
     | undefined;
   const isAdmin = user?.role === 'admin';
 
+  const [userPlan, setUserPlan] = useState<string>('free');
+
+  useEffect(() => {
+    if (session?.user) {
+      fetch('/api/me', { credentials: 'include' })
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.success && data.profile?.plan) {
+            setUserPlan(data.profile.plan);
+          }
+        })
+        .catch(() => {});
+    } else {
+      setUserPlan('free');
+    }
+  }, [session?.user]);
+
   // Streamlined nav links
   const navLinks = session?.user
     ? [
@@ -200,9 +217,13 @@ export default function Navbar() {
                           <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#0F4C5C]/10 text-[#0F4C5C] dark:bg-[#2DD4BF]/15 dark:text-[#2DD4BF] uppercase">
                             Admin
                           </span>
-                        ) : (
+                        ) : userPlan === 'premium' ? (
                           <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-400 uppercase">
                             Pro
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400 uppercase">
+                            Free
                           </span>
                         )}
                       </div>

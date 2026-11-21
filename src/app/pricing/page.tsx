@@ -121,8 +121,8 @@ export default function PricingPage() {
       if (data.success) {
         setSuccessMessage(
           lang === 'bn'
-            ? 'অভিনন্দন! আপনার পেমেন্ট ভেরিফাই হয়েছে এবং অ্যাকাউন্ট প্রো-তে আপগ্রেড করা হয়েছে।'
-            : 'Congratulations! Your payment has been verified and your account upgraded to Pro.'
+            ? 'পেমেন্ট সাবমিট হয়েছে! আপনার অ্যাকাউন্ট স্বয়ংক্রিয়ভাবে প্রো-তে আপগ্রেড করা হয়েছে (এডমিন ভেরিফিকেশন প্রক্রিয়াধীন)।'
+            : 'Payment submitted! Your account has been automatically upgraded to Pro while admin verification is in progress.'
         );
         setUserProfile((prev) => ({ ...prev, plan: 'premium' }));
         setTimeout(() => {
@@ -381,7 +381,7 @@ export default function PricingPage() {
                       </span>
                       <button
                         type="button"
-                        onClick={() => copyToClipboard('01712345678')}
+                        onClick={() => copyToClipboard('01327000697')}
                         className="flex items-center gap-1 text-[11px] font-bold text-[#0F4C5C] dark:text-[#2DD4BF] hover:underline"
                       >
                         {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
@@ -390,7 +390,7 @@ export default function PricingPage() {
                     </div>
 
                     <div className="text-base font-mono font-bold text-[#D96B27]">
-                      01712-345678
+                      01327-000697
                     </div>
 
                     <p className="text-[11px] text-[#59656D] dark:text-[#8E9FA5] leading-relaxed">
