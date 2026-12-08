@@ -1,9 +1,16 @@
-# fluenty-client
+# Fluenty
 
-> **Live Deployment:** [https://fluenty-client.vercel.app](https://fluenty-client.vercel.app)  
-> **Backend API:** [https://fluenty-server.vercel.app](https://fluenty-server.vercel.app)
+### AI-Powered Bilingual IELTS Preparation Platform
 
-Next.js frontend application for Fluenty — an IELTS preparation platform tailored specifically for Bangla speakers.
+[![Server Repo](https://img.shields.io/badge/Server%20Repo-fluenty--server-181717?style=for-the-badge&logo=github)](https://github.com/actuallyayon/fluenty-server)
+
+> **Live Website:** [https://fluenty-client.vercel.app](https://fluenty-client.vercel.app)  
+> **Backend API:** [https://fluenty-server.vercel.app](https://fluenty-server.vercel.app)  
+> **Server Repository:** [github.com/actuallyayon/fluenty-server](https://github.com/actuallyayon/fluenty-server)
+
+![Fluenty Landing Page](docs/screenshots/landing-page.png)
+
+Fluenty is a gamified, Duolingo-style IELTS preparation platform designed specifically for Bangla speakers. It delivers bite-sized practice, targeted lessons on common Bangla-speaker grammatical pitfalls, and AI-powered explanations in natural Bangla with an English toggle.
 
 ## Features
 - **Next.js 16 (App Router)** with TypeScript & Tailwind CSS v4.
@@ -16,9 +23,6 @@ Next.js frontend application for Fluenty — an IELTS preparation platform tailo
 ```bash
 # Install dependencies
 npm install
-
-# Configure environment
-cp .env.example .env.local
 
 # Run development server
 npm run dev
