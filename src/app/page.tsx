@@ -158,14 +158,6 @@ export default function LandingPage() {
                   <p className="text-sm text-[#59656D] dark:text-[#8E9FA5] leading-relaxed">
                     {t('feature1Desc')}
                   </p>
-                  <div className="pt-2">
-                    <Link
-                      href="/signup"
-                      className="btn-secondary-link text-xs font-semibold"
-                    >
-                      {lang === 'bn' ? 'রিডিং প্রশ্ন অনুশীলন করুন →' : 'Practice reading items →'}
-                    </Link>
-                  </div>
                 </div>
 
                 {/* Mock UI Card 1: Question Review Box */}
@@ -220,14 +212,6 @@ export default function LandingPage() {
                   <p className="text-sm text-[#59656D] dark:text-[#8E9FA5] leading-relaxed">
                     {t('feature2Desc')}
                   </p>
-                  <div className="pt-2">
-                    <Link
-                      href="/signup"
-                      className="btn-secondary-link text-xs font-semibold"
-                    >
-                      {lang === 'bn' ? 'রাইটিং মূল্যায়ন পরখ করুন →' : 'Explore writing criteria →'}
-                    </Link>
-                  </div>
                 </div>
 
                 {/* Mock UI Card 2: IELTS Writing Feedback Editor */}
@@ -309,14 +293,6 @@ export default function LandingPage() {
                   <p className="text-sm text-[#59656D] dark:text-[#8E9FA5] leading-relaxed">
                     {t('feature3Desc')}
                   </p>
-                  <div className="pt-2">
-                    <Link
-                      href="/signup"
-                      className="btn-secondary-link text-xs font-semibold"
-                    >
-                      {lang === 'bn' ? 'নোটবুক ব্যবহার শুরু করুন →' : 'Organize your mistakes →'}
-                    </Link>
-                  </div>
                 </div>
 
                 {/* Mock UI Card 3: Mistake Ledger Interface */}
@@ -348,7 +324,7 @@ export default function LandingPage() {
 
                   {/* List of mistake items */}
                   <div className="space-y-2.5">
-                    <div className="p-3 rounded-xl bg-white dark:bg-[#142024] border border-[#EAE5DB] dark:border-[#23353B] flex items-center justify-between gap-3 shadow-2xs">
+                    <div className="p-3 rounded-xl bg-white dark:bg-[#142024] border border-[#EAE5DB] dark:border-[#23353B] shadow-2xs">
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2">
                           <span className="px-2 py-0.5 rounded text-[10px] bg-[#E7EFF1] dark:bg-[#16363B] text-[#0F4C5C] dark:text-[#2DD4BF] font-semibold">
@@ -361,12 +337,9 @@ export default function LandingPage() {
                           <span className="text-[#0F4C5C] dark:text-[#2DD4BF] font-semibold">married to</span>
                         </div>
                       </div>
-                      <span className="text-[11px] text-[#0F4C5C] dark:text-[#2DD4BF] hover:underline cursor-pointer font-medium">
-                        {lang === 'bn' ? 'রিভিউ' : 'Review'}
-                      </span>
                     </div>
 
-                    <div className="p-3 rounded-xl bg-white dark:bg-[#142024] border border-[#EAE5DB] dark:border-[#23353B] flex items-center justify-between gap-3 shadow-2xs">
+                    <div className="p-3 rounded-xl bg-white dark:bg-[#142024] border border-[#EAE5DB] dark:border-[#23353B] shadow-2xs">
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2">
                           <span className="px-2 py-0.5 rounded text-[10px] bg-[#E7EFF1] dark:bg-[#16363B] text-[#0F4C5C] dark:text-[#2DD4BF] font-semibold">
@@ -379,12 +352,9 @@ export default function LandingPage() {
                           <span className="text-[#0F4C5C] dark:text-[#2DD4BF] font-semibold">each of the students was</span>
                         </div>
                       </div>
-                      <span className="text-[11px] text-[#0F4C5C] dark:text-[#2DD4BF] hover:underline cursor-pointer font-medium">
-                        {lang === 'bn' ? 'রিভিউ' : 'Review'}
-                      </span>
                     </div>
 
-                    <div className="p-3 rounded-xl bg-white dark:bg-[#142024] border border-[#EAE5DB] dark:border-[#23353B] flex items-center justify-between gap-3 shadow-2xs">
+                    <div className="p-3 rounded-xl bg-white dark:bg-[#142024] border border-[#EAE5DB] dark:border-[#23353B] shadow-2xs">
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2">
                           <span className="px-2 py-0.5 rounded text-[10px] bg-[#FAF2EB] dark:bg-[#351B0F] text-[#D96B27] dark:text-[#FB923C] font-semibold">
@@ -396,9 +366,6 @@ export default function LandingPage() {
                           Section 3: Heading V confused with Heading VII
                         </div>
                       </div>
-                      <span className="text-[11px] text-[#0F4C5C] dark:text-[#2DD4BF] hover:underline cursor-pointer font-medium">
-                        {lang === 'bn' ? 'রিভিউ' : 'Review'}
-                      </span>
                     </div>
                   </div>
                 </div>

@@ -929,17 +929,7 @@ export default function AdminAiGenerator({ onContentPublished }: { onContentPubl
                         </div>
 
                         {/* Card Footer Actions */}
-                        <div className="pt-3 border-t border-[#EAE5DB] dark:border-[#23353B] flex items-center justify-between gap-2">
-                          <a
-                            href={art.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 text-[11px] font-medium text-[#59656D] dark:text-[#8E9FA5] hover:text-[#0F4C5C] dark:hover:text-[#2DD4BF] transition-colors"
-                          >
-                            <span>Original Link</span>
-                            <ExternalLink className="w-3 h-3" />
-                          </a>
-
+                        <div className="pt-3 border-t border-[#EAE5DB] dark:border-[#23353B] flex justify-end">
                           <button
                             type="button"
                             onClick={() => handleGenerateFromArticle(art)}
